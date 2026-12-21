@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin mova</title><style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}body{background:#f1f5f9;color:#1e293b;padding:18px;max-width:860px;margin:auto}
+h1{font-size:28px;margin-bottom:4px}h2{margin:26px 0 10px}.card{background:#fff;border-radius:16px;padding:18px;margin-top:14px}
+label{display:block;font-weight:600;margin:12px 0 5px}input,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
+button{background:#2563eb;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:700;cursor:pointer;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left}
+select{padding:6px;border-radius:8px}.ok{color:#15803d;font-weight:700}
+</style></head><body>
+<h1>Painel mova</h1><p>Edita tudo do site. As imagens são sempre por ficheiro. Guarda neste aparelho até ligar a base de dados.</p>
+<div class="card"><h2>Marca e contactos</h2>
+<label>Nome da marca</label><input id="nome">
+<label>WhatsApp (9 dígitos)</label><input id="whatsapp">
+<label>Limite do empréstimo (MT)</label><input id="limite" type="number">
+<label>Taxa paga por M-Pesa (MT)</label><input id="taxa" type="number">
+<label>Pontos de benefícios mostrados</label><input id="pontos" type="number"></div>
+<div class="card"><h2>Textos</h2>
+<label>Título principal</label><input id="heroTitulo">
+<label>Texto do cartão empresta</label><textarea id="p1txt"></textarea>
+<label>Texto do cartão paga</label><textarea id="p2txt"></textarea>
+<label>Título da faixa azul</label><input id="statsTitulo">
+<label>Texto da faixa azul</label><input id="statsTxt">
+<label>Texto de benefícios</label><textarea id="benefTxt"></textarea>
+<label>Título final</label><input id="ctaTitulo">
+<label>Texto final</label><textarea id="ctaTxt"></textarea></div>
+<div class="card"><h2>Segurança (3 cartões)</h2><div id="segEdit"></div></div>
+<div class="card"><h2>Imagens (por ficheiro)</h2>
+<label>Foto principal</label><input type="file" accept="image/*" data-img="heroImg">
+<label>Foto empresta</label><input type="file" accept="image/*" data-img="img1">
+<label>Foto paga</label><input type="file" accept="image/*" data-img="img2">
+<label>Foto da comunidade</label><input type="file" accept="image/*" data-img="imgComunidade">
+<label>Foto do telemóvel</label><input type="file" accept="image/*" data-img="imgTel"></div>
+<button onclick="guardar()">Guardar alterações</button> <span class="ok" id="ok"></span>
+<div class="card"><h2>Pedidos</h2><div id="pedidos"></div></div>
+<div class="card"><h2>Clientes</h2><div id="clientes"></div></div>
+<div class="card"><h2>Chat</h2><div id="chat"></div>
+<label>Responder</label><input id="resp"><button onclick="responder()">Enviar resposta</button></div>
+<script>
+let C=JSON.parse(localStorage.getItem("mova_content")||"{}");
+const campos=["nome","whatsapp","limite","taxa","pontos","heroTitulo","p1txt","p2txt","statsTitulo","statsTxt","benefTxt","ctaTitulo","ctaTxt"];
+campos.forEach(id=>{if(C[id]!==undefined)document.getElementById(id).value=C[id]});
+const seg=C.seg||[["Confiança digital","Feito para te proteger em cada passo."],["Dados seguros","A tua informação fica protegida e só é usada para o teu pedido."],["Transparência total","Sem letras pequenas nem surpresas: vês tudo antes de confirmar."]];
+segEdit.innerHTML=seg.map((s,i)=>`<label>Cartão ${i+1} — título</label><input id="segT${i}" value="${s[0]}"><label>texto</label><textarea id="segX${i}">${s[1]}</textarea>`).join("");
+document.querySelectorAll("[data-img]").forEach(inp=>inp.onchange=()=>{const f=inp.files[0];if(!f)return;
+ const r=new FileReader();r.onload=()=>{C[inp.dataset.img]=r.result;ok.textContent="Imagem pronta. Carrega Guardar."};r.readAsDataURL(f)});
+function guardar(){campos.forEach(id=>{const v=document.getElementById(id).value;if(v!=="")C[id]=["limite","taxa","pontos"].includes(id)?Number(v):v});
+ C.seg=[0,1,2].map(i=>[document.getElementById("segT"+i).value,document.getElementById("segX"+i).value]);
+ localStorage.setItem("mova_content",JSON.stringify(C));ok.textContent="Guardado ✓"}
+function lista(k){return JSON.parse(localStorage.getItem(k)||"[]")}
+function desenhar(){
+ const p=lista("mova_pedidos");
+ pedidos.innerHTML=p.length?`<table><tr><th>Tipo</th><th>Nome</th><th>Telefone</th><th>Valor</th><th>Estado</th></tr>${p.map((x,i)=>`<tr><td>${x.tipo}</td><td>${x.nome}</td><td>${x.telefone}</td><td>${x.valor||""}</td><td><select onchange="estado(${i},this.value)">${["Novo","Em análise","Aprovado","Recusado","Concluído"].map(s=>`<option ${s===x.estado?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")}</table>`:"Sem pedidos ainda.";
+ const c=lista("mova_clientes");
+ clientes.innerHTML=c.length?`<table><tr><th>Nome</th><th>Telefone</th></tr>${c.map(x=>`<tr><td>${x.nome}</td><td>${x.telefone}</td></tr>`).join("")}</table>`:"Sem clientes ainda.";
+ const m=lista("mova_chat");
+ chat.innerHTML=m.length?m.map(x=>`<p><b>${x.de==="cliente"?"Cliente":"Loja"}:</b> ${x.texto}</p>`).join(""):"Sem mensagens.";
+}
+function estado(i,v){const p=lista("mova_pedidos");p[i].estado=v;localStorage.setItem("mova_pedidos",JSON.stringify(p))}
+function responder(){if(!resp.value)return;const m=lista("mova_chat");m.push({de:"loja",texto:resp.value,data:new Date().toISOString()});
+ localStorage.setItem("mova_chat",JSON.stringify(m));resp.value="";desenhar()}
+desenhar();
+</script></body></html>
