@@ -11,3 +11,6 @@ p,li{line-height:1.65}
 /* hero: enquadrar a pessoa, fora a marca de terceiros no telemovel */
 .hero img,.hero-img,main img:first-of-type{object-position:82% center!important;transform:scale(1.18) translateX(4%)}
 h1{color:#0b3d2c!important;text-shadow:0 0 24px rgba(255,255,255,.9)!important}
+.hero img{object-position:68% center!important;transform:scale(1.06) translateX(2%)}
+.hero h1{color:#0b3d2c!important}
+.patch{background:#0e7a4d!important;color:#fff!important}
