@@ -205,4 +205,4 @@ function mostrarChat(){const a=JSON.parse(localStorage.getItem("mova_chat")||"[]
  msgs.scrollTop=msgs.scrollHeight}
 function enviarChat(e){e.preventDefault();guardar("mova_chat",{de:"cliente",texto:chatIn.value,data:new Date().toISOString()});chatIn.value="";mostrarChat()}
 mostrarChat();
-</script><script src="supabase.js?v=1"></script></body></html>
+</script><script src="supabase.js?v=2"></script></body></html>
